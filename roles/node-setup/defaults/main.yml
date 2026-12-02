@@ -1,0 +1,25 @@
+---
+node_setup_upgrade_packages: false
+
+node_setup_packages:
+  - apt-transport-https
+  - ca-certificates
+  - curl
+  - gnupg
+  - lsb-release
+  - software-properties-common
+  - chrony
+  - conntrack
+  - socat
+  - ipset
+  - iptables
+  - ebtables
+
+node_setup_kernel_modules:
+  - overlay
+  - br_netfilter
+
+node_setup_sysctl:
+  net.bridge.bridge-nf-call-iptables: "1"
+  net.bridge.bridge-nf-call-ip6tables: "1"
+  net.ipv4.ip_forward: "1"

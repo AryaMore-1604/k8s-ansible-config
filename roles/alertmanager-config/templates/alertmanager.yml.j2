@@ -1,0 +1,24 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: "{{ alertmanager_receiver_name }}"
+  group_by:
+    - alertname
+    - namespace
+  group_wait: "{{ alertmanager_group_wait }}"
+  group_interval: "{{ alertmanager_group_interval }}"
+  repeat_interval: "{{ alertmanager_repeat_interval }}"
+
+receivers:
+  - name: "{{ alertmanager_receiver_name }}"
+{% if alertmanager_email_enabled %}
+    email_configs:
+      - to: "{{ alertmanager_email_to }}"
+        from: "{{ alertmanager_email_from }}"
+        smarthost: "{{ alertmanager_smtp_smarthost }}"
+{% if alertmanager_smtp_auth_username | length > 0 %}
+        auth_username: "{{ alertmanager_smtp_auth_username }}"
+        auth_password: "{{ alertmanager_smtp_auth_password }}"
+{% endif %}
+{% endif %}

@@ -1,0 +1,36 @@
+---
+- name: Validate required Alertmanager email settings
+  ansible.builtin.assert:
+    that:
+      - alertmanager_email_to | length > 0
+      - alertmanager_email_from | length > 0
+      - alertmanager_smtp_smarthost | length > 0
+    fail_msg: >-
+      Email notifications are enabled. Set the recipient, sender,
+      and SMTP server before deploying Alertmanager configuration.
+  when: alertmanager_email_enabled | bool
+  no_log: true
+
+- name: Ensure Alertmanager configuration directory exists
+  ansible.builtin.file:
+    path: "{{ alertmanager_config_directory }}"
+    state: directory
+    owner: "{{ alertmanager_user }}"
+    group: "{{ alertmanager_group }}"
+    mode: "0755"
+
+- name: Deploy validated Alertmanager configuration
+  ansible.builtin.template:
+    src: alertmanager.yml.j2
+    dest: "{{ alertmanager_config_directory }}/{{ alertmanager_config_file }}"
+    owner: "{{ alertmanager_user }}"
+    group: "{{ alertmanager_group }}"
+    mode: "0640"
+    validate: "{{ alertmanager_validation_command }} check-config %s"
+  notify: Restart Alertmanager
+
+- name: Enable and start Alertmanager
+  ansible.builtin.service:
+    name: "{{ alertmanager_service }}"
+    state: started
+    enabled: true

@@ -1,0 +1,19 @@
+---
+- name: Prepare Kubernetes nodes and install Node Exporter
+  hosts: kubernetes_nodes
+  become: true
+  roles:
+    - node-setup
+    - node-exporter
+
+- name: Configure Prometheus monitoring
+  hosts: prometheus_servers
+  become: true
+  roles:
+    - prometheus-config
+
+- name: Configure Alertmanager notifications
+  hosts: alertmanager_servers
+  become: true
+  roles:
+    - alertmanager-config

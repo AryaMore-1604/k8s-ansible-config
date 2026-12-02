@@ -1,0 +1,26 @@
+global:
+  scrape_interval: "{{ prometheus_global_scrape_interval }}"
+  evaluation_interval: "{{ prometheus_global_evaluation_interval }}"
+  external_labels:
+{% for key, value in prometheus_external_labels.items() %}
+    {{ key }}: "{{ value }}"
+{% endfor %}
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets:
+          - "localhost:9090"
+
+  - job_name: node-exporter
+    static_configs:
+      - targets: {{ prometheus_node_exporter_targets | to_json }}
+{% if prometheus_application_targets | length > 0 %}
+  - job_name: application-services
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+{% for target in prometheus_application_targets %}
+          - "{{ target }}"
+{% endfor %}
+{% endif %}

@@ -1,0 +1,18 @@
+---
+prometheus_config_directory: /etc/prometheus
+prometheus_config_file: prometheus.yml
+prometheus_user: prometheus
+prometheus_group: prometheus
+prometheus_service: prometheus
+prometheus_validation_command: promtool
+
+prometheus_global_scrape_interval: 15s
+prometheus_global_evaluation_interval: 15s
+
+prometheus_node_exporter_targets: []
+
+prometheus_application_targets: []
+
+prometheus_external_labels:
+  monitor: capstone-platform
+  environment: production
